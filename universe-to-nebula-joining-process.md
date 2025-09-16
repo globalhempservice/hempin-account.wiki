@@ -52,3 +52,82 @@ It describes what has been done for **Fund + Market**, and serves as the templat
       // others soon
     };
   }
+
+Renders:
+	•	Profile orb + Leaf XP pill.
+	•	Grid of Universe cards.
+	•	Fund card (with unlock celebration + “New” pill).
+	•	Market card (green accent, unlocked if marketUnlocked).
+	•	Mobile/desktop responsive grid.
+
+2.3. Supabase Ledger
+	•	Table: events (or ledger).
+	•	Example row:
+
+event_type: "email_capture"
+source_app: "market"
+leaf_delta: 1
+created_at: 2025-09-16T19:01:07Z
+
+	•	Ledger increments Leaf XP based on event type.
+	•	Nebula pulls leafTotal (from profile) and displays it.
+
+⸻
+
+3. Flow Summary
+	1.	User triggers event (e.g. email capture in Market).
+	2.	Event → Supabase ledger (leaf_delta +1).
+	3.	If event is tied to a handoff token:
+	•	Token is redeemed at /api/handoff/redeem.
+	•	Profile snapshot + unlock flags saved.
+	•	Redirect → /nebula?welcome=1.
+	4.	Nebula:
+	•	Loads snapshot from sessionStorage.
+	•	Shows new unlocks and increments Leaf XP.
+
+⸻
+
+4. To-Do (Next Universes)
+
+We will reuse the Fund + Market pattern for all Universes:
+	•	Farm: unlock on first farmer registration / verified farm badge.
+	•	Brand: unlock on first brand page creation.
+	•	Factory: unlock on factory partner approval.
+	•	Knowledge: unlock on first research publication or quiz completion.
+	•	Shop: unlock on first checkout or pop-up kit purchase.
+
+Each universe will require:
+	1.	Event trigger
+	•	Define event type (farm_register, brand_page_created, etc.).
+	•	Insert into ledger with leaf_delta.
+	2.	Handoff logic
+	•	Extend redeem/route.ts with additional conditions (farmUnlocked, brandUnlocked, etc.).
+	•	Carry unlock flags into the snapshot.
+	3.	UI card
+	•	Add <UniverseCard title="X" unlocked={!!data?.unlocked?.x} />.
+	•	Accent color unique per universe.
+	•	“New” pill + celebration on first unlock.
+
+⸻
+
+5. Future Improvements
+	•	Persist unlock state in Supabase profiles.unlocked JSONB, not just sessionStorage.
+	•	Add animations for each universe (unique glow colors).
+	•	Sync Leaf XP live from Supabase via supabase-js subscription.
+	•	Create a ledger viewer page for admins (who unlocked what, when).
+	•	Add perks system (badges, entitlements) tied to universes.
+
+⸻
+
+6. Dev Notes
+	•	Keep main branch clean → all new unlocks follow same flow:
+event → ledger → handoff → nebula snapshot → UI card.
+	•	Test mobile view every time (grid + pills).
+	•	Always include unit unlock tests before pushing (simulate handoff, check snapshot, check UI).
+
+⸻
+
+📌 Template status:
+✅ Fund implemented
+✅ Market implemented
+🔜 Farm, Brand, Factory, Knowledge, Shop
